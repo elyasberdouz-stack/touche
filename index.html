@@ -217,6 +217,9 @@ a.sbtn{text-decoration:none}
 .perr{color:#ff6b6b;font-size:14px;min-height:20px;margin:8px 0 0}
 .plink{display:block;margin:18px auto 0;color:var(--mut);font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .pload{text-align:center;margin-top:40px}
+.li .smsb{width:auto;min-height:42px;margin:0;padding:0 16px;border-radius:12px;font-size:15px;gap:7px;text-decoration:none;flex:none}
+.li .smsb svg{color:inherit;width:17px;height:17px}
+.li .nomore{display:block;min-height:30px;padding:0;margin-top:2px;font-size:13px}
 .ptop{display:flex;align-items:center;gap:10px;padding:6px 0 16px}
 .ptop .brand{flex:1}
 .brand{font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700;font-size:24px;letter-spacing:-.02em;line-height:1}
@@ -752,10 +755,6 @@ const TABS=[['jour','Aujourd’hui','today'],['clients','Clients','users'],['rel
 const HOURS={fournil:{from:6,v:[18,62,71,38,22,25,48,40,18,12,14,30,44,20]},fade:{from:9,v:[4,8,10,12,9,7,9,11,14,18,20,12]},mila:{from:7,v:[30,52,44,26,20,34,30,18,14,22,16,8]},cube:{from:8,v:[14,26,22,30,41,44,28,18,24,20]}};
 const DAYS={fournil:[62,55,58,60,71,96,84],fade:[0,12,14,13,18,26,0],mila:[34,31,35,33,40,48,22],cube:[30,28,33,35,42,61,55]};
 const DN=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
-const OFFERS=[
-  ['jour','Tampon double toute la journée',()=>'Aujourd’hui seulement : tampon double sur votre carte. On vous attend !'],
-  ['creux','Tampon double à l’heure creuse',()=>{const a=affl();return `Tampon double cette semaine entre ${a.cx} h et ${a.cx+2} h. On vous attend !`}],
-  ['nouveau','Nouveauté à découvrir',()=>'Nouveauté en boutique cette semaine : passez la découvrir !']];
 function clientsList(){
   const sh=shop(),n=sh.stamps,now=Date.now(),list=NAMES.map((nm,i)=>({name:nm,st:Math.min(NST[(i+S.shop.length)%NST.length],n-1),t:now-NAGO[i]*6e4,me:false}));
   const c=card();if(c){const last=(c.history[0]||{}).t||c.created;list.unshift({name:c.name+' (vous)',st:Math.min(c.stamps,n),t:last,me:true})}
@@ -781,25 +780,59 @@ function proClients(q=''){
     <p class="note">${sd.clients} clients au total · 12 affichés en exemple.</p>
     <button class="sbtn alt2" data-act="export">Exporter pour Excel</button>`;
 }
-const RELS=[['anniv','cake','Anniversaire','Le jour J : « Joyeux anniversaire ! Un tampon double vous attend cette semaine. »'],
-  ['absent','clock','Client absent','Après 30 jours sans venir : « Vous nous manquez ! Passez cette semaine. »'],
-  ['presque','cadeau','Plus qu’un passage','Quand il ne manque qu’un tampon : « Votre cadeau vous attend ! »']];
-function proRelances(){
-  const r=rel(),sd=seed();
-  const items=RELS;
-  return `<div class="big"><div class="l">Ce mois-ci</div><div class="n">${sd.back}</div><div class="l">clients revenus après un SMS</div></div>
-    <div class="panel"><h3>Relances automatiques</h3><p>Les SMS partent tout seuls. Activez ceux que vous voulez.</p>
-    ${items.map(([id,icon,t,d])=>`<div class="li"><div class="av">${ic(icon)}</div><div class="grow"><b>${t}</b><small>${d}</small></div><input class="sw2" type="checkbox" data-rel="${id}" ${r[id].on?'checked':''} aria-label="${t}"></div>`).join('')}</div>
-    <button class="sbtn acc" data-act="offer">Envoyer une offre à mes clients</button>
-    <p class="note">${sd.sms} SMS envoyés ce mois sur 100 inclus · chiffres d’exemple.</p>`;
+const RELS=[['anniv','cake','Anniversaire','Le jour J : « Joyeux anniversaire ! Toute l’équipe vous souhaite une belle journée. »'],
+  ['presque','cadeau','Plus qu’un passage','Quand il ne manque qu’un tampon : « Plus qu’un passage et c’est votre cadeau ! »'],
+  ['absent','clock','Client absent','Après 30 jours sans venir : « Ça fait un moment ! On vous attend. »']];
+const RELWHY={anniv:()=>'Anniversaire aujourd’hui',presque:()=>'Plus qu’un passage avant le cadeau',absent:(x)=>`Dernier passage il y a ${x.days} jours`};
+// « l’équipe du Fournil », « des Délices », « de La Mie », « de Café Cube »
+const deN=(n)=>/^le\s/i.test(n)?'du '+n.slice(3):/^les\s/i.test(n)?'des '+n.slice(4):'de '+n;
+function relText(x){
+  const sh=shop();
+  return {anniv:`Joyeux anniversaire ${x.name} ! Toute l’équipe ${deN(sh.name)} vous souhaite une très belle journée. À bientôt !`,
+    presque:`Bonjour ${x.name}, plus qu’un passage chez ${sh.name} et c’est ${low(sh.reward)} ! À très vite.`,
+    absent:`Bonjour ${x.name}, ça fait un moment ! Votre carte ${sh.name} en est à ${x.stamps}/${sh.stamps}. On vous attend !`}[x.kind]
+    +' Répondez STOP pour ne plus recevoir nos messages.';
 }
-function offerSheet(pick){
-  const sd=seed(),sh=shop(),o=OFFERS.find(x=>x[0]===pick)||OFFERS[0];S.offer=o[0];
-  sheet(`<h2 id="sh-t">Envoyer une offre</h2><p>Choisissez un message, il part par SMS à vos clients.</p>
-    <div class="chips">${OFFERS.map(x=>`<button data-act="offer" data-o="${x[0]}" aria-pressed="${x[0]===o[0]}">${x[1]}</button>`).join('')}</div>
-    <div class="bub">${esc(sh.name)} : ${esc(o[2]())}<small>Mention STOP ajoutée automatiquement.</small></div>
-    <button class="sbtn acc" data-act="send">Envoyer à ${Math.round(sd.clients*.62)} clients</button>
-    <p class="democode">Seulement aux clients qui ont accepté les SMS, jamais le dimanche ni le soir.</p>`);
+// l'appli SMS du téléphone s'ouvre avec le numéro et le message (iPhone : &body=, Android : ?body=)
+const smsHref=(x)=>'sms:'+x.phone+(isIOS()?'&':'?')+'body='+encodeURIComponent(relText(x));
+function relRow(x){
+  return `<div class="li"><div class="av">${esc((x.name||'?').slice(0,1))}</div><div class="grow"><b>${esc(x.name)}</b><small>${RELWHY[x.kind](x)}</small>
+    <button class="alt nomore" data-act="relStop" data-id="${esc(x.id)}" data-name="${esc(x.name)}">Ne plus lui écrire</button></div>
+    <a class="sbtn acc smsb" href="${PRO?esc(smsHref(x)):'#'}" data-act="relSent" data-id="${esc(x.id)}" data-kind="${x.kind}">${ic('msg')}SMS</a></div>`;
+}
+function relancesHTML(todo,isOn){
+  const phone=matchMedia('(pointer:coarse)').matches;
+  const list=todo===undefined?proWait('relances'):todo.length?(phone||!PRO?'':'<p>Ouvrez cette page sur le téléphone du commerce : le bouton SMS ouvre votre appli de messages.</p>')+todo.map(relRow).join('')
+    :'<p>Personne à relancer aujourd’hui. Revenez demain !</p>';
+  return `<div class="panel"><h3>À relancer aujourd’hui</h3>${list}</div>
+    <div class="panel"><h3>Qui relancer ?</h3><p>Choisissez les relances qui apparaissent dans la liste.</p>
+    ${RELS.map(([id,icon,t,d])=>`<div class="li"><div class="av">${ic(icon)}</div><div class="grow"><b>${t}</b><small>${d}</small></div><input class="sw2" type="checkbox" data-rel="${id}" ${isOn(id)?'checked':''} aria-label="${t}"></div>`).join('')}</div>
+    <p class="note">Le SMS part de votre téléphone, avec votre forfait : c’est gratuit. Seuls les clients qui ont accepté vos messages apparaissent ici, une seule fois par raison.</p>`;
+}
+function demoTodo(){
+  const n=shop().stamps,r=rel(),done=S.relDone||[];
+  return [{id:'d1',name:'Léa',phone:'0600000000',kind:'anniv',stamps:3,days:6},{id:'d2',name:'Karim',phone:'0600000000',kind:'presque',stamps:n-1,days:9},
+    {id:'d3',name:'Sofia',phone:'0600000000',kind:'absent',stamps:4,days:34}].filter(x=>r[x.kind].on&&!done.includes(x.id));
+}
+function proRelances(){const r=rel();return relancesHTML(demoTodo(),(id)=>r[id].on)}
+async function relSent(b,e){
+  const id=b.dataset.id;
+  if(!PRO){ // démo : on montre le message au lieu d'ouvrir l'appli SMS
+    e.preventDefault();const x=demoTodo().find(y=>y.id===id);if(!x)return;
+    (S.relDone=S.relDone||[]).push(id);save();renderPro();
+    sheet(`<h2 id="sh-t">Le SMS pour ${esc(x.name)}</h2><p>Sur le téléphone du commerce, votre appli de messages s’ouvre avec ce texte, prêt à partir :</p>
+      <div class="bub">${esc(relText(x))}</div><button class="sbtn" data-act="close">Compris</button><p class="democode">${esc(x.name)} sort de la liste : pas de deuxième relance pour la même raison.</p>`);
+    return;
+  }
+  try{await api({action:'pro',key:P.key,what:'sent',card:id,kind:b.dataset.kind})}catch(x){if(x.status===401)return proLost();toast(x.message);return}
+  P.data.relances=(P.data.relances||[]).filter(y=>y.id!==id);
+  setTimeout(()=>{if(view==='pro'&&S.tab==='relances')renderPro()},900);
+}
+async function relStop(id){
+  closeSheet();
+  if(!PRO){(S.relDone=S.relDone||[]).push(id);save();renderPro();toast('C’est noté');return}
+  try{await api({action:'pro',key:P.key,what:'stop',card:id})}catch(x){if(x.status===401)return proLost();toast(x.message);return}
+  P.data.relances=(P.data.relances||[]).filter(y=>y.id!==id);renderPro();toast('C’est noté');
 }
 function affl(){
   const h=HOURS[S.shop]||HOURS.fournil,v=h.v.slice(),d=(DAYS[S.shop]||DAYS.fournil).slice();
@@ -821,8 +854,8 @@ function proAffluence(a=affl(),live=false){
     <div class="kpis"><div class="kpi"><b>${a.pk}–${a.pk+2} h</b><span>heure de pointe</span></div><div class="kpi"><b>${cap(DN[a.best])}</b><span>meilleur jour</span></div><div class="kpi"><b>${a.cx}–${a.cx+2} h</b><span>heure creuse</span></div></div>
     <div class="panel"><h3>Par jour de la semaine</h3>
       ${a.d.map((x,i)=>`<div class="drow${i===a.best?' on':''}"><span>${cap(DN[i]).slice(0,3)}</span><div class="dbar"><i style="width:${x?Math.max(2,x/dmax*100):0}%"></i></div><b>${x||(live?0:'fermé')}</b></div>`).join('')}<div style="height:10px"></div></div>
-    <div class="panel tip"><h3>${ic('clock')}Remplir l’heure creuse</h3><p>Entre ${a.cx} h et ${a.cx+2} h, il y a peu de monde. Un SMS « tampon double à cette heure-là » fait venir vos clients fidèles quand vous avez le temps.</p>
-      ${live?'':'<button class="sbtn acc" data-act="offer" data-o="creux">Envoyer cette offre</button>'}<div style="height:12px"></div></div>
+    <div class="panel tip"><h3>${ic('clock')}Remplir l’heure creuse</h3><p>Entre ${a.cx} h et ${a.cx+2} h, il y a peu de monde : c’est le bon moment pour une offre en boutique, ou pour envoyer vos relances.</p>
+      <div style="height:4px"></div></div>
     <p class="note">${live?`${a.total} passages sur les 30 derniers jours.`:'Chiffres d’exemple pour la démo, plus vos propres passages.'}</p>`;
 }
 function renderPro(){
@@ -838,7 +871,7 @@ function renderPro(){
 
 /* ---------- espace commerçant en ligne (?pro) : un code d'accès secret par commerce ---------- */
 // Le code (12 caractères) est donné à l'installation, sur papier ou par un lien ?pro#k=CODE. Le serveur ne garde que son empreinte.
-const PK='touche-pro',PROFN={jour:1,clients:1,affluence:1};
+const PK='touche-pro',PROFN={jour:'jour',clients:'clients',affluence:'affluence',relances:'todo'};
 const P={key:'',id:'',typed:'',data:{},at:{},e:{},busy:false,err:''};
 const normKey=(v)=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const fmtKey=(v)=>normKey(v).slice(0,12).replace(/(.{4})(?=.)/g,'$1-');
@@ -871,10 +904,10 @@ function proLost(){
   Object.assign(P,{key:'',id:'',typed:'',data:{},at:{},e:{},busy:false,err:LOSTKEY});closeSheet(true);render();
 }
 async function proLoad(t,force){
-  if(!PROFN[t]||!P.id||proLoad.on===t)return;
+  if(!PROFN[t]||!P.id||proLoad.on===t||t==='relances'&&shop().plan!=='pro')return;
   if(!force&&P.data[t]&&Date.now()-P.at[t]<3e4)return;
   proLoad.on=t;
-  try{P.data[t]=(await api({action:'pro',key:P.key,what:t}))[t];P.at[t]=Date.now();delete P.e[t]}
+  try{const w=PROFN[t];P.data[t]=(await api({action:'pro',key:P.key,what:w}))[w];P.at[t]=Date.now();delete P.e[t]}
   catch(e){proLoad.on=null;if(e.status===401)return proLost();P.e[t]=e.message}
   proLoad.on=null;
   if(view==='pro'&&S.tab===t&&P.id)renderPro();
@@ -931,16 +964,14 @@ function exportCsv(){
 }
 function liveRelances(){
   const sh=shop(),r=sh.relances||{};
-  if(sh.plan!=='pro')return `<div class="panel"><h3>${ic('msg')}Relances par SMS</h3><p>Les SMS automatiques font partie de la formule Pro. Ils font revenir vos clients sans que vous ayez rien à faire :</p>
+  if(sh.plan!=='pro')return `<div class="panel"><h3>${ic('msg')}Relances par SMS</h3><p>Les relances font partie de la formule Pro. Chaque jour, vous voyez qui relancer, et le SMS part de votre téléphone en un geste :</p>
     ${RELS.map(([,icon,t,d])=>`<div class="li"><div class="av">${ic(icon)}</div><div class="grow"><b>${t}</b><small>${d}</small></div></div>`).join('')}</div>
     <p class="note">Pour passer à la formule Pro, contactez Touché.</p>`;
-  return `<div class="panel"><h3>Relances automatiques</h3><p>Choisissez les SMS à envoyer. L’envoi démarre bientôt : vos choix sont déjà enregistrés.</p>
-    ${RELS.map(([id,icon,t,d])=>`<div class="li"><div class="av">${ic(icon)}</div><div class="grow"><b>${t}</b><small>${d}</small></div><input class="sw2" type="checkbox" data-rel="${id}" ${r[id]?'checked':''} aria-label="${t}"></div>`).join('')}</div>
-    <p class="note">Seulement aux clients qui ont accepté les SMS, jamais le dimanche ni le soir.</p>`;
+  return relancesHTML(P.data.relances,(id)=>!!r[id]);
 }
 async function setRel(t){
   const k=t.dataset.rel,on=t.checked;t.disabled=true;
-  try{const r=await api({action:'pro',key:P.key,what:'relance',rk:k,on});shop().relances=r.relances;toast(on?'Relance activée':'Relance coupée')}
+  try{const r=await api({action:'pro',key:P.key,what:'relance',rk:k,on});shop().relances=r.relances;toast(on?'Relance activée':'Relance coupée');proLoad('relances',true)}
   catch(e){t.checked=!on;if(e.status===401)return proLost();toast(e.message)}
   t.disabled=false;
 }
@@ -1021,8 +1052,10 @@ document.addEventListener('click',e=>{
     case 'goPro':closeSheet();location.hash='pro';break;
     case 'goCard':closeSheet();location.hash='carte';break;
     case 'tab':S.tab=b.dataset.tab;save();render();scrollTo({top:0});break;
-    case 'offer':offerSheet(b.dataset.o||S.offer);break;
-    case 'send':closeSheet();toast('Démo : aucun SMS n’est envoyé');break;
+    case 'relSent':relSent(b,e);break;
+    case 'relStop':sheet(`<h2 id="sh-t">Ne plus écrire à ${esc(b.dataset.name)} ?</h2><p>À faire si ce client a répondu STOP ou ne veut plus de messages. Il n’apparaîtra plus dans les relances.</p>
+      <button class="sbtn" data-act="relStopOk" data-id="${esc(b.dataset.id)}">Ne plus lui écrire</button><button class="sbtn alt2" data-act="close">Annuler</button>`);break;
+    case 'relStopOk':relStop(b.dataset.id);break;
     case 'export':PRO?exportCsv():toast('Démo : le fichier sera prêt dans la version en ligne');break;
     case 'proOut':proOut();break;
     case 'proOutOk':proOutOk();break;
@@ -1037,7 +1070,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.rel&&PRO){setRel(t);return}
-  if(t.dataset.rel){rel()[t.dataset.rel].on=t.checked;save();toast(t.checked?'Relance activée':'Relance coupée');return}
+  if(t.dataset.rel){rel()[t.dataset.rel].on=t.checked;save();toast(t.checked?'Relance activée':'Relance coupée');renderPro();return}
 });
 document.addEventListener('keydown',e=>{
   if(!document.querySelector('.scrim'))return;
