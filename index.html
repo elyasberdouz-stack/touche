@@ -39,10 +39,10 @@ body.p #app{max-width:780px}
 }
 
 /* --- client : papier et tampon, aux couleurs du commerce --- */
-.top{display:flex;align-items:center;gap:12px;padding:6px 0 22px}
-.logo{width:46px;height:46px;border-radius:50%;background:var(--pc);color:var(--ps);border:2px solid var(--ps);box-shadow:inset 0 0 0 3px var(--pc),inset 0 0 0 4px color-mix(in srgb,var(--ps) 50%,transparent);display:grid;place-items:center;flex:none}
+.top{display:flex;align-items:center;justify-content:center;gap:13px;padding:30px 0 22px}
+.logo{width:50px;height:50px;border-radius:50%;background:var(--pc);color:var(--ps);border:2px solid var(--ps);box-shadow:inset 0 0 0 3px var(--pc),inset 0 0 0 4px color-mix(in srgb,var(--ps) 50%,transparent);display:grid;place-items:center;flex:none}
 .logo svg{width:23px;height:23px}
-.sn{font-family:var(--f);font-weight:var(--fw);font-size:21px;line-height:1.1;color:var(--pi)}
+.sn{font-family:var(--f);font-weight:var(--fw);font-size:25px;line-height:1.1;color:var(--pi)}
 .sc{font:500 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:2px}
 .pill{margin-left:auto;min-height:40px;padding:0 15px;border-radius:99px;border:1.5px solid var(--line);background:transparent;font-size:14px;font-weight:600;flex:none}
 body.p .pill{border-color:var(--line)}
@@ -57,8 +57,27 @@ body.p .pill{border-color:var(--line)}
 .st{aspect-ratio:1;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--pi) 26%,transparent);display:grid;place-items:center;color:color-mix(in srgb,var(--pi) 32%,transparent)}
 .st svg{width:46%;height:46%}
 .st.on{border:2.5px solid var(--ps);color:var(--ps);box-shadow:inset 0 0 0 2.5px var(--pc),inset 0 0 0 3.5px var(--ps);transform:rotate(var(--r,0deg));opacity:.9}
-.st.new{animation:press .6s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes press{0%{transform:scale(1.9) rotate(var(--r,0deg));opacity:0}55%{transform:scale(.9) rotate(var(--r,0deg));opacity:1}100%{transform:rotate(var(--r,0deg));opacity:.9}}
+.st.gift{position:relative;background:none;padding:0;cursor:pointer;color:color-mix(in srgb,var(--pi) 45%,transparent)}
+.st.gift:active{transform:scale(.94)}
+.gtip{position:absolute;z-index:3;bottom:calc(100% + 10px);right:-8px;width:max-content;max-width:min(240px,70vw);background:var(--pi);color:var(--pc);font:600 14px/1.35 Inter,system-ui,sans-serif;text-align:left;padding:10px 13px;border-radius:12px;box-shadow:0 12px 24px -10px color-mix(in srgb,var(--pi) 70%,transparent);animation:pop .22s cubic-bezier(.2,1.2,.4,1) both;pointer-events:none}
+.gtip::after{content:"";position:absolute;top:100%;right:24px;border:7px solid transparent;border-top-color:var(--pi)}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.96)}}
+.st.new{position:relative;animation:stampIn .62s cubic-bezier(.3,.7,.4,1) both}
+@keyframes stampIn{0%{opacity:0;transform:translateY(-54px) scale(2.4) rotate(calc(var(--r,0deg) - 20deg))}
+  50%{opacity:1;transform:translateY(0) scale(1.1) rotate(var(--r,0deg))}
+  62%{transform:scale(.86) rotate(var(--r,0deg))}
+  80%{transform:scale(1.04) rotate(var(--r,0deg))}
+  100%{opacity:.9;transform:rotate(var(--r,0deg))}}
+.st.new::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--ps);opacity:0;animation:inkRing .55s ease-out .31s both;pointer-events:none}
+@keyframes inkRing{0%{opacity:.75;transform:scale(.92)}100%{opacity:0;transform:scale(1.75)}}
+.st.new::before{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:transparent;
+  box-shadow:-30px -20px 0 -1px var(--ps),27px -25px 0 0 var(--ps),34px 9px 0 -1.5px var(--ps),-33px 15px 0 0 var(--ps),5px 34px 0 -1px var(--ps),-9px -36px 0 -2px var(--ps),-22px 30px 0 -2px var(--ps),22px 27px 0 -1.5px var(--ps);
+  opacity:0;animation:specks .5s ease-out .31s both;pointer-events:none}
+@keyframes specks{0%{opacity:.95;transform:scale(.45)}100%{opacity:0;transform:scale(1.3)}}
+.card.thud{animation:thud .38s cubic-bezier(.3,.7,.4,1)}
+@keyframes thud{30%{transform:translateY(4px) scale(.985)}}
+.card.thud .cb b{display:inline-block;transform-origin:100% 100%;animation:numPop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes numPop{35%{transform:scale(1.28)}}
 .cb{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-top:1.5px dashed color-mix(in srgb,var(--pi) 18%,transparent);padding-top:12px}
 .cb span{font:500 13px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase}
 .cb b{font-family:var(--f);font-weight:var(--fw);font-size:32px;line-height:.9;white-space:nowrap}
@@ -66,7 +85,17 @@ body.p .pill{border-color:var(--line)}
 .card.full{animation:glow 2.4s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ps) 20%,transparent),0 22px 40px -28px color-mix(in srgb,var(--pi) 70%,transparent)}}
 .hello{color:var(--mut);margin:0 0 12px;font-size:15px}
-.status{margin:16px 2px 0;font-size:17px;color:var(--pi);font-weight:600}
+body.c #app{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.cv{flex:1;display:flex;flex-direction:column}
+.cv .mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding:4px 0 24px}
+.cv .low{display:flex;flex-direction:column;align-items:center}
+.cv .gw{justify-content:center;margin-top:0}
+.cv .fallback{margin:12px auto 0}
+body.c .by{margin-top:18px}
+.status{margin:18px 2px 0}
+.status .ok{display:flex;justify-content:center;text-align:center;align-items:center;gap:7px;font:500 12px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ps);margin-bottom:7px}
+.status .ok svg{width:16px;height:16px;flex:none}
+.status .wait{color:var(--mut)}
 .cta{display:flex;width:100%;min-height:58px;align-items:center;justify-content:center;gap:10px;border:0;border-radius:14px;background:var(--pi);color:var(--pc);font-weight:700;font-size:17px;margin-top:16px;transition:transform .12s}
 .cta:active{transform:scale(.98)}
 .cta svg{width:22px;height:22px}
@@ -107,6 +136,7 @@ body.p .pill{border-color:var(--line)}
 .hist span{color:var(--mut);white-space:nowrap;font:500 13px/1.6 var(--mono)}
 .hist ul,.howto{margin:0;padding:0;list-style:none}
 .by{text-align:center;font-size:13px;color:var(--mut);margin-top:30px}
+.bydemo{min-height:32px;font-size:13px;padding:0 2px;color:var(--pi)}
 .by b{color:var(--pi);font-family:'Space Grotesk',system-ui,sans-serif;font-size:15px}
 
 /* --- stage (grand écran) --- */
@@ -161,6 +191,8 @@ body.p .pill{border-color:var(--line)}
 .democode{text-align:center;font-size:13px;color:var(--mut);margin:14px 0 0}
 .sbtn{display:flex;width:100%;min-height:54px;align-items:center;justify-content:center;gap:10px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;margin-top:10px}
 .sbtn.alt2{background:var(--soft);color:var(--ink)}
+.sbtn svg{width:18px;height:18px;flex:none;color:#e8a400}
+a.sbtn{text-decoration:none}
 .sbtn.acc{background:var(--a);color:var(--k)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button,.seg button{min-height:44px;padding:0 15px;border-radius:13px;border:1.5px solid var(--line);background:var(--panel);font-weight:600;font-size:15px}
@@ -303,11 +335,11 @@ body.p #app{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .tapbox b{display:block;color:var(--pi);font-size:16px}
 .tapbox small{display:block;color:var(--mut);font-size:14px}
 .tapbox.done{border-style:solid;border-color:var(--line);background:var(--soft)}
-.fallback{display:block;margin:6px auto 0;font-size:13px}
+.fallback{display:block;margin:26px auto 0;font-size:13px}
 body.hastap .by{margin-bottom:0}
 .tapdemo{position:sticky;z-index:10;margin:22px auto 0;width:fit-content;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;min-height:56px;padding:0 20px 0 10px;border-radius:99px;border:0;background:var(--pi);color:var(--pc);font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 16px 34px -12px color-mix(in srgb,var(--pi) 80%,transparent),0 0 0 4px color-mix(in srgb,var(--ps) 35%,transparent);max-width:calc(100% - 28px)}
 .tapdemo svg{width:22px;height:22px;flex:none}
-.tg2{font-size:13px;font-weight:700;background:var(--ps);color:var(--pc);padding:4px 9px;border-radius:99px}
+.tg2{font-size:13px;font-weight:700;background:color-mix(in srgb,var(--pc) 20%,transparent);color:var(--pc);padding:4px 9px;border-radius:99px}
 .reading{align-items:center;background:rgba(8,8,10,.72)}
 .rd{display:grid;justify-items:center;gap:6px;color:#fff;text-align:center}
 .rd small{color:rgba(255,255,255,.7);font-size:14px}
@@ -355,6 +387,7 @@ const STYLES=[
   {id:'corail',name:'Canard et corail',g:'#0d3f46',g2:'#155660',a:'#ff9468',k:'#0d3f46',f:'Sora',pp:'#ecefe9',pc:'#fbfcf8',pi:'#0d3f46',ps:'#c9502b'},
   {id:'citron',name:'Encre bleue',g:'#14213d',g2:'#1f3157',a:'#fcca46',k:'#14213d',f:'Space Grotesk',pp:'#f1efe4',pc:'#fdfcf6',pi:'#14213d',ps:'#2d55b5'},
   {id:'rose',name:'Bordeaux et rose',g:'#4a0f22',g2:'#621833',a:'#f6a6bb',k:'#4a0f22',f:'Fraunces',pp:'#f6ece9',pc:'#fffaf8',pi:'#4a0f22',ps:'#bd3360'},
+  {id:'cube',name:'Café Cube',g:'#202821',g2:'#2d372e',a:'#6FAF93',k:'#202821',f:'Fraunces',pp:'#FAF8F2',pc:'#FFFEFA',pi:'#202821',ps:'#202821',inks:['#E2967A','#3F9C93','#6FAF93'],logo:'cube'},
   {id:'craie',name:'Encre noire',g:'#1b1b1b',g2:'#2a2a2a',a:'#f2f0ea',k:'#1b1b1b',f:'Sora',pp:'#ecebe6',pc:'#fafaf7',pi:'#1b1b1b',ps:'#1b1b1b'}];
 // Couleur sur mesure : style = '#rrggbb' (la couleur du commerce). Le reste se calcule, la police suit le type de commerce.
 const FONT_BY_TYPE={boulangerie:'Fraunces',barbier:'Anton',cafe:'Sora',resto:'Fraunces',beaute:'Fraunces',autre:'Sora'};
@@ -370,6 +403,7 @@ const TYPES=[['boulangerie','Boulangerie, pâtisserie','croissant'],['barbier','
 const DEF={
   fournil:{name:'Le Fournil d’Élise',city:'Lyon 7e',type:'boulangerie',style:'ble',stamps:10,reward:'Une viennoiserie offerte',code:'1234',limit:'jour',welcome:true,review:'',addr:'14 rue des Tanneurs, Lyon',hours:'Ouvert aujourd’hui · 6 h 30 – 19 h 30',tel:'01 23 45 67 89'},
   fade:{name:'Fade Club',city:'Marseille 6e',type:'barbier',style:'rouge',stamps:8,reward:'La coupe offerte',code:'1234',limit:'jour',welcome:false,review:'',addr:'27 avenue des Tilleuls, Marseille',hours:'Ouvert aujourd’hui · 9 h – 20 h',tel:'01 23 45 67 89'},
+  cube:{name:'Café Cube',city:'Paris',type:'cafe',style:'cube',stamps:10,reward:'Un café offert',code:'1234',limit:'jour',welcome:true,review:'https://maps.app.goo.gl/G9XpJTWgdZ6KEHzf7',addr:'',hours:'',tel:''},
   mila:{name:'Café Mila',city:'Nantes',type:'cafe',style:'corail',stamps:10,reward:'Un café offert',code:'1234',limit:'jour',welcome:true,review:'',addr:'5 place des Halles, Nantes',hours:'Ouvert aujourd’hui · 7 h 30 – 18 h',tel:'01 23 45 67 89'}};
 const SEED={fournil:{clients:184,today:46,week:[52,61,48,57,63,70],gifts:38,sms:41,back:12},fade:{clients:96,today:11,week:[9,14,12,0,16,18],gifts:9,sms:18,back:6},mila:{clients:142,today:27,week:[31,29,35,33,40,22],gifts:21,sms:29,back:9}};
 const NAMES=['Sami B.','Léa M.','Karim D.','Inès R.','Thomas G.','Yasmine K.','Hugo P.','Nadia A.','Lucas F.','Chloé V.','Mehdi T.','Emma L.'];
@@ -382,7 +416,10 @@ const RELDEF={
 const PLANS={
   essentielle:{name:'Essentielle',price:19,line:'La carte fidélité sans appli, prête en 10 minutes.',items:[['Carte fidélité sans appli','tampons, cadeau automatique'],['Plaque sécurisée et QR code fournis',''],['Tampon automatique au contact de la plaque','rien à taper, un passage par jour maximum'],['Google Wallet et écran d’accueil iPhone',''],['Bouton avis Google',''],['Passages du jour et liste des clients','']]},
   pro:{name:'Pro',price:39,line:'Vos clients reviennent tout seuls.',items:[['Tout l’Essentielle',''],['Fichier client et statistiques','export pour Excel'],['Relances automatiques','anniversaire, client absent, dernier tampon'],['SMS et mail','100 SMS inclus par mois'],['Campagnes','une offre envoyée à tous vos clients'],['Cartes cadeaux','vendues au comptoir, envoyées par SMS'],['Widget pour votre site','la carte s’ouvre depuis votre site']]}};
+const LOGOS={
+  cube:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path stroke="#E2967A" d="M12 2.06 21.07 7.03 12 12 2.93 7.03Z"/><path stroke="#3F9C93" d="M2.93 7.03 12 12v9.94l-9.07-4.97Z"/><path stroke="#6FAF93" d="M21.07 7.03 12 12v9.94l9.07-4.97Z"/></svg>'};
 const I={
+  cube:'<path d="M12 2.06 21.07 7.03 12 12 2.93 7.03Z"/><path d="M2.93 7.03 12 12v9.94l-9.07-4.97Z"/><path d="M21.07 7.03 12 12v9.94l9.07-4.97Z"/>',
   croissant:'<path d="M4.5 15.5C3 12 5 7.5 9 6.2c2-.6 4-.6 6 0 4 1.3 6 5.8 4.5 9.3-1.6.8-3.2.7-4.4-.3-.5-2.3-1.6-3.7-3.1-3.7s-2.6 1.4-3.1 3.7c-1.2 1-2.8 1.1-4.4.3Z"/><path d="M9.2 6.4l1.3 5.3M14.8 6.4l-1.3 5.3"/>',
   ciseaux:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/>',
   tasse:'<path d="M10 2v2M14 2v2M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/>',
@@ -453,11 +490,11 @@ function showResult(x){
   const k=x&&x.kind,c=card(),sh=shop();
   newIdx=k==='stamp'&&c?c.stamps-1:k==='first'?0:-1;
   render();
-  if(k==='stamp'){buzz(35);toast(`Passage validé · ${c.stamps} / ${sh.stamps}`)}
+  if(k==='stamp'){toast(`Passage validé · ${c.stamps} / ${sh.stamps}`)}
   else if(k==='reward'){buzz([30,50,30]);giftSheet()}
   else if(k==='blocked')blocked();
   else if(k==='used')sheet(`<div class="center"><div class="big-ic">${ic('nfc')}</div><h2 id="sh-t">Lien déjà utilisé</h2><p>Chaque contact avec la plaque crée un lien qui ne sert qu’une fois. Pour valider votre passage, approchez à nouveau votre téléphone de la plaque.</p></div><button class="sbtn" data-act="close">Compris</button>`);
-  else if(k==='first'){buzz();toast('Carte créée : votre 1er passage est compté')}
+  else if(k==='first'){toast('Carte créée : votre 1er passage est compté')}
   else if(k==='new')toast('Carte créée');
 }
 async function boot(){
@@ -501,7 +538,8 @@ async function checkLive(){
 }
 const shop=()=>S.shops[S.shop];
 const sty=(sh)=>/^#[0-9a-f]{6}$/i.test(sh.style||'')?customStyle(sh.style,sh.type):STYLES.find(x=>x.id===sh.style)||STYLES[0];
-const tIcon=(sh)=>(TYPES.find(t=>t[0]===sh.type)||TYPES[5])[2];
+const tIcon=(sh)=>sty(sh).logo||(TYPES.find(t=>t[0]===sh.type)||TYPES[5])[2];
+const logoHTML=(sh)=>LOGOS[sty(sh).logo]||ic(tIcon(sh));
 const card=()=>S.cards[S.shop]||null;
 const rel=()=>S.rel[S.shop]||(S.rel[S.shop]=clone(RELDEF));
 const gifts=()=>S.gifts[S.shop]||(S.gifts[S.shop]=seedGifts());
@@ -525,14 +563,14 @@ const tLabel=(sh)=>(TYPES.find(t=>t[0]===sh.type)||TYPES[5])[1].split(',')[0].re
 function cols(n){return n<=6?n:n<=10?Math.ceil(n/2):6}
 function cardHTML(sh,c,opts={}){
   const n=sh.stamps,k=Math.min(c?c.stamps:0,n),full=k>=n;
-  const dots=Array.from({length:n},(_,i)=>`<span class="st${i<k?' on':''}${i===opts.newIdx?' new':''}"${i<k?` style="--r:${ROT[i%ROT.length]}deg"`:''}>${i<k?ic(tIcon(sh)):i===n-1?ic('cadeau'):''}</span>`).join('');
+  const dots=Array.from({length:n},(_,i)=>`<span class="st${i<k?' on':''}${i===opts.newIdx?' new':''}"${i<k?` style="--r:${ROT[i%ROT.length]}deg${sty(sh).inks?`;--ps:${sty(sh).inks[i%sty(sh).inks.length]}`:''}"`:''}>${i<k?ic(tIcon(sh)):''}</span>`).join('').replace(/<span class="st">(<\/span>)$/,'<button type="button" class="st gift" data-act="gift" aria-label="Voir le cadeau">'+ic('cadeau')+'</button>');
   return `<div class="card${full&&!opts.still?' full':''}" role="img" aria-label="Carte fidélité ${esc(sh.name)} : ${k} tampons sur ${n}">
     <div class="ck"><span>Carte de fidélité</span><span>${esc(tLabel(sh))}</span></div><b class="cn">${esc(sh.name)}</b>
     <div class="grid" style="--n:${cols(n)}">${dots}</div>
     <div class="cb"><span>${c?'Carte de '+esc(c.name):'Votre prénom ici'}</span><b>${k}<small> / ${n}</small></b></div></div>`;
 }
 function plaqueHTML(sh){
-  return `<div class="plq"><div class="logo">${ic(tIcon(sh))}</div><div class="pn">${esc(sh.name)}</div>
+  return `<div class="plq"><div class="logo">${logoHTML(sh)}</div><div class="pn">${esc(sh.name)}</div>
     <div class="nfc">${ic('nfc')}</div><div class="pt">Approchez votre téléphone</div><div class="ps">Votre tampon s’ajoute tout seul</div>
     <div class="or">ou scannez</div><div class="qr">${qrSVG(pageUrl(sh))}</div><div class="pb">Touché</div></div>`;
 }
@@ -545,7 +583,7 @@ const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platfor
 
 /* ---------- écran client ---------- */
 function headerHTML(sh){
-  return `<header class="top"><div class="logo">${ic(tIcon(sh))}</div><div><div class="sn">${esc(sh.name)}</div><div class="sc">${esc(sh.city)}</div></div>${LIVE?'':'<button class="pill" data-act="demo">Démo</button>'}</header>`;
+  return `<header class="top"><div class="logo">${logoHTML(sh)}</div><div><div class="sn">${esc(sh.name)}</div><div class="sc">${esc(sh.city)}</div></div></header>`;
 }
 function joinHTML(sh){
   const days=Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
@@ -569,36 +607,38 @@ function joinHTML(sh){
     </form></section>`;
 }
 function cardViewHTML(sh,c){
-  const n=sh.stamps,k=Math.min(c.stamps,n),full=k>=n,left=n-k;
-  const wallet=isIOS()||(LIVE&&!L.wallet)
-    ?`<button class="row" data-act="home"><span class="ic">${ic('plus')}</span><span><b>Garder la carte sur l’écran d’accueil</b><small>Elle s’ouvre comme une appli</small></span><span class="go">${ic('go')}</span></button>`
-    :`<div class="gw"><button data-act="gw" aria-label="Ajouter à Google Wallet"><img src="wallet/google-wallet-fr.svg" alt="Ajouter à Google Wallet" width="317" height="50"></button><button class="alt" data-act="home">Sur iPhone ?</button></div>`;
-  const HL={reward:'Cadeau reçu',first:'Carte créée, 1er passage',welcome:'Carte créée, 1er passage',new:'Carte créée'};
-  const hist=(c.history||[]).slice(0,6).map(h=>`<li><b>${HL[h.k]||'Passage validé'}</b><span>${when(h.t)}</span></li>`).join('');
-  const infos=[['pin',sh.addr],['clock',sh.hours],['tel',sh.tel]].filter(x=>x[1]).map(([i,t])=>`<div>${ic(i)}${esc(t)}</div>`).join('');
-  const rev=`<span class="ic">${STAR}</span><span><b>Vous avez aimé ? Laissez un avis</b><span class="stars">${STAR.repeat(5)}</span></span><span class="go">${ic('go')}</span>`;
   const last=lastPassage(c),today=last&&sameDay(last.t,Date.now());
-  return `<section class="enter">
-    <p class="hello">Bonjour ${esc(c.name)}</p>
-    ${cardHTML(sh,c,{newIdx})}
-    <p class="status">${left===1?`Au prochain passage : ${esc(low(sh.reward))} !`:`Encore ${left} passages avant : ${esc(low(sh.reward))}.`}</p>
-    <div class="tapbox${today?' done':''}"><span class="ic">${ic(today?'check':'nfc')}</span><span>${today
-      ?`<b>Passage d’aujourd’hui validé</b><small>À ${hhmm(last.t)}. À bientôt !</small>`
-      :`<b>Approchez votre téléphone de la plaque</b><small>À chaque passage, le tampon s’ajoute tout seul.</small>`}</span></div>
-    <button class="alt fallback" data-act="stamp">Pas de sans-contact ? Validation par le commerçant</button>
-    ${wallet}
-    ${!LIVE?`<button class="row" data-act="review">${rev}</button>`:sh.review?`<a class="row" href="${esc(sh.review)}" target="_blank" rel="noopener">${rev}</a>`:''}
-    ${infos?`<h2 class="sec">Infos</h2><div class="infos">${infos}</div>`:''}
-    ${hist?`<h2 class="sec">Vos passages</h2><div class="hist"><ul>${hist}</ul></div>`:''}
+  // Google Wallet : Android seulement (pas d'appli Google Wallet sur iPhone) ; en ligne, seulement si le serveur l'a branché
+  const wallet=!isIOS()&&(!LIVE||L.wallet)
+    ?`<div class="gw"><button data-act="gw" aria-label="Ajouter à Google Wallet"><img src="wallet/google-wallet-fr.svg" alt="Ajouter à Google Wallet" width="317" height="50"></button></div>`:'';
+  return `<section class="${newIdx>=0?'':'enter '}cv">
+    <div class="mid">${cardHTML(sh,c,{newIdx})}
+      <div class="status">${today
+        ?`<span class="ok">${ic('check')}Validé aujourd’hui à ${hhmm(last.t)}</span>`
+        :`<span class="ok wait">${ic('nfc')}Approchez votre téléphone de la plaque</span>`}</div></div>
+    <div class="low">${wallet}
+      <button class="alt fallback" data-act="stamp">Pas de sans-contact ? Validation par le commerçant</button></div>
   </section>`;
 }
 function renderClient(){
   const sh=shop(),c=card();
-  document.getElementById('app').innerHTML=headerHTML(sh)+(c?cardViewHTML(sh,c):joinHTML(sh))+`<p class="by">Propulsé par <b>Touché</b>${LIVE?'':' · démo, commerce fictif'}</p>`
+  document.getElementById('app').innerHTML=headerHTML(sh)+(c?cardViewHTML(sh,c):joinHTML(sh))+`<p class="by">Propulsé par <b>Touché</b>${LIVE?'':' · <button class="alt bydemo" data-act="demo">Démo</button>'}</p>`
     +(c&&!LIVE?`<button class="tapdemo" data-act="tap"><span class="tg2">Démo</span>${ic('nfc')}Approcher de la plaque</button>`:'');
   document.body.classList.toggle('hastap',!!c&&!LIVE);
   document.getElementById('stagePlaque').innerHTML=plaqueHTML(sh);
+  if(newIdx>=0)thump();
   newIdx=-1;
+}
+function thump(){
+  clearTimeout(thump.t);
+  thump.t=setTimeout(()=>{const c=document.querySelector('#app .card');if(c){c.classList.remove('thud');void c.offsetWidth;c.classList.add('thud')}buzz(40)},310);
+}
+function giftTip(btn){
+  const sh=shop(),c=card(),n=sh.stamps,left=n-Math.min(c?c.stamps:0,n),r=low(sh.reward);
+  document.querySelectorAll('.gtip').forEach(x=>x.remove());clearTimeout(giftTip.t);
+  const t=document.createElement('span');t.className='gtip';t.setAttribute('role','status');
+  t.textContent=!c?`Au ${n}e passage : ${r}.`:left<=1?`Au prochain passage : ${r} !`:`Encore ${left} passages avant : ${r}.`;
+  btn.append(t);buzz(10);giftTip.t=setTimeout(()=>t.remove(),3800);
 }
 function lastPassage(c){return (c.history||[]).find(h=>h.k==='stamp'||h.k==='first'||h.k==='welcome')}
 function tap(){
@@ -626,7 +666,7 @@ function join(e){
   const t=Date.now();
   S.cards[S.shop]={name:name.slice(0,24),tel,bday:d&&m?d+'/'+m:'',optin:opt&&!!tel,stamps:1,rewards:0,created:t,history:[{t,k:'first'}]};
   log().unshift({t,k:'new',name});
-  newIdx=0;save();render();buzz();toast('Carte créée : votre 1er passage est compté');
+  newIdx=0;save();render();toast('Carte créée : votre 1er passage est compté');
 }
 
 /* ---------- validation au comptoir ---------- */
@@ -678,7 +718,7 @@ function addPassage(){
   delete c.demoFree;c.stamps=Math.min(sh.stamps,c.stamps+1);
   if(c.stamps<sh.stamps){
     c.history.unshift({t,k:'stamp'});log().unshift({t,k:'stamp',name:c.name});
-    newIdx=c.stamps-1;save();render();buzz(35);toast(`Passage validé · ${c.stamps} / ${sh.stamps}`);return;
+    newIdx=c.stamps-1;save();render();toast(`Passage validé · ${c.stamps} / ${sh.stamps}`);return;
   }
   c.stamps=0;c.rewards=(c.rewards||0)+1;c.history.unshift({t,k:'stamp'},{t:t+1,k:'reward'});c.history.sort((a,b)=>b.t-a.t);
   log().unshift({t,k:'reward',name:c.name});save();render();buzz([30,50,30]);
@@ -690,7 +730,9 @@ function giftSheet(){
     <h2 id="sh-t">${esc(sh.reward)}</h2><p>Montrez cet écran au commerçant.</p>
     <div class="live"><i></i>Validé aujourd’hui à <b id="clk">${new Date().toLocaleTimeString('fr-FR')}</b></div>
     ${LIVE?'':'<p class="democode">L’heure défile en direct : une capture d’écran ne marche pas.</p>'}</div>
-    <button class="sbtn acc" data-act="close">Merci !</button><p class="democode">Votre carte repart à zéro.</p>`);
+    <button class="sbtn acc" data-act="close">Merci !</button>
+    ${!LIVE?`<button class="sbtn alt2" data-act="review">${STAR}Vous avez aimé ? Laissez un avis</button>`:sh.review?`<a class="sbtn alt2" href="${esc(sh.review)}" target="_blank" rel="noopener">${STAR}Vous avez aimé ? Laissez un avis</a>`:''}
+    <p class="democode">Votre carte repart à zéro.</p>`);
   clearInterval(giftSheet.t);giftSheet.t=setInterval(()=>{const k=document.getElementById('clk');if(!k){clearInterval(giftSheet.t);return}k.textContent=new Date().toLocaleTimeString('fr-FR')},1000);
 }
 
@@ -819,6 +861,7 @@ document.addEventListener('click',e=>{
     case 'demo':demoSheet();break;
     case 'close':closeSheet();break;
     case 'stamp':openPad('stamp');break;
+    case 'gift':giftTip(b);break;
     case 'tap':tap();break;
     case 'force':closeSheet();addPassage();break;
     case 'gw':if(LIVE){walletLive(b);break}sheet(`<div class="center"><div class="big-ic">${ic('plus')}</div><h2 id="sh-t">Google Wallet</h2><p>Dans la version en ligne, ce bouton range la carte dans Google Wallet. Les tampons s’y mettent à jour tout seuls, et elle s’affiche sur l’écran verrouillé près de la boutique.</p></div><button class="sbtn" data-act="close">Compris</button><p class="democode">Déjà prêt : c’est la même technique que la carte Studio B.</p>`);break;
@@ -856,6 +899,8 @@ document.addEventListener('keydown',e=>{
   if(pad){if(/^[0-9]$/.test(e.key)){press(e.key);e.preventDefault()}else if(e.key==='Backspace'){press('del');e.preventDefault()}}
 });
 addEventListener('hashchange',()=>{closeSheet();render();scrollTo({top:0})});
+// lien direct vers un commerce de la démo : ?demo=cube
+if(!LIVE&&S.shops[Q.get('demo')]&&S.shop!==Q.get('demo')){S.shop=Q.get('demo');save()}
 LIVE?boot():render();
 }
 </script>
